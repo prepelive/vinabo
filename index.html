@@ -1,0 +1,1661 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Prepe - Blood Banking 🩸 (ABO & Rh)</title>
+    <!-- The user's provided demo file uses these external Google Fonts. -->
+    <!-- To match the demo exactly, I am including them as well. -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Poppins:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+    
+    <style>
+        /* ==================== ROOT VARIABLES ==================== */
+        /* All variables and styles are copied directly from the demo file for 1:1 replication */
+        :root {
+            --primary: #fb923c; /* orange-400 */
+            --primary-light: #fed7aa; /* orange-200 */
+            --primary-dark: #f97316; /* orange-500 */
+            --secondary: #ea580c; /* orange-600 */
+            --text-dark: #1f2937;
+            --text-medium: #4b5563;
+            --text-light: #6b7280;
+            --bg-light: #f8fafc;
+            --border-color: #e2e8f0;
+            --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+            --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+            --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+        }
+
+        /* ==================== GLOBAL STYLES ==================== */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html {
+            scroll-behavior: smooth; /* Per user request: NO scroll-snap */
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background-color: var(--bg-light);
+            color: var(--text-dark);
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+        }
+
+        /* ==================== SLIDES CONTAINER ==================== */
+        .slides-container {
+            max-width: 1080px;
+            margin: 0 auto;
+            padding: 30px 15px;
+        }
+
+        /* ==================== SLIDE STYLES ==================== */
+        .slide {
+            width: 100%;
+            background: #ffffff;
+            margin-bottom: 30px;
+            display: flex;
+            flex-direction: column;
+            box-shadow: var(--shadow-lg);
+            position: relative;
+            padding: 40px;
+            overflow: hidden;
+            border-radius: 24px;
+            border-top: 8px solid;
+            /* This gradient border is a key part of the demo's style */
+            border-image: linear-gradient(90deg, var(--primary), var(--secondary)) 1;
+        }
+        
+        /* The giant "Prepe" watermark from the demo */
+        .slide::after {
+            content: 'Prepe';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%) rotate(-30deg);
+            font-size: 180px;
+            font-weight: 900;
+            color: rgba(0, 0, 0, 0.03);
+            z-index: 1;
+            pointer-events: none;
+            text-transform: uppercase;
+        }
+
+        .slide-number {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            font-size: 16px;
+            font-weight: 700;
+            color: var(--text-light);
+            background-color: #f1f5f9;
+            padding: 5px 15px;
+            border-radius: 20px;
+            z-index: 2;
+        }
+
+        /* ==================== HEADER ==================== */
+        .slide-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            width: 100%;
+            margin-bottom: 35px;
+            flex-shrink: 0;
+            position: relative;
+            z-index: 2;
+        }
+
+        .brand {
+            font-size: 36px;
+            font-weight: 900;
+            color: var(--primary-dark);
+        }
+        
+        .slide-title {
+            font-size: 52px;
+            font-weight: 900;
+            color: var(--text-dark);
+            text-align: right;
+            position: relative;
+            padding-bottom: 10px;
+        }
+
+        .slide-title::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            right: 0;
+            width: 60%;
+            height: 4px;
+            background: linear-gradient(90deg, transparent, var(--secondary), var(--primary));
+            border-radius: 2px;
+        }
+
+        /* ==================== CONTENT AREA ==================== */
+        .slide-content {
+            flex-grow: 1;
+            display: flex;
+            gap: 30px;
+            width: 100%;
+            position: relative;
+            z-index: 2;
+        }
+
+        .main-column {
+            flex-basis: 65%;
+            display: flex;
+            flex-direction: column;
+            gap: 25px;
+        }
+
+        .side-column {
+            flex-basis: 35%;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        /* ==================== TYPOGRAPHY ==================== */
+        h3 {
+            font-size: 28px;
+            font-weight: 800;
+            color: var(--text-dark);
+            margin: 0 0 20px 0;
+            padding-bottom: 12px;
+            border-bottom: 2px solid var(--border-color);
+            position: relative;
+            display: flex;
+            align-items: center;
+        }
+
+        /* Sparkle emoji from the demo */
+        h3::before {
+            content: '✨';
+            margin-right: 10px;
+        }
+        
+        ul {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+
+        li {
+            margin-bottom: 18px;
+        }
+
+        .main-column > ul > li {
+            background-color: #f9fafb;
+            border-radius: 12px;
+            padding: 15px;
+            transition: all 0.2s ease;
+            border-left: 4px solid var(--primary);
+        }
+        
+        .main-column > ul > li:hover {
+            transform: translateX(5px);
+            box-shadow: var(--shadow-md);
+        }
+        
+        .point-title {
+            font-weight: 700;
+            font-size: 21px;
+            color: var(--text-dark);
+            display: flex;
+            align-items: center;
+            margin-bottom: 8px;
+        }
+
+        .point-title .icon {
+            margin-right: 12px;
+            font-size: 24px;
+            color: var(--primary);
+        }
+        
+        .point-desc,
+        .point-list {
+            font-size: 18px;
+            color: var(--text-medium);
+            padding-left: 36px;
+            line-height: 1.7;
+        }
+
+        .point-list li {
+            margin-bottom: 10px;
+            padding-left: 8px;
+            position: relative;
+        }
+
+        .point-list li::before {
+            content: '▸';
+            position: absolute;
+            left: -12px;
+            color: var(--primary);
+            font-weight: bold;
+        }
+
+        .point-example {
+            font-style: italic;
+            font-size: 17px;
+            color: var(--text-light);
+            margin-top: 10px;
+            padding: 12px 16px;
+            border-left: 4px solid var(--primary);
+            background: #fffbeb;
+            border-radius: 8px;
+        }
+
+        .point-example::before {
+            content: '💡';
+            margin-right: 8px;
+        }
+
+        /* ==================== INFO CARDS ==================== */
+        .info-card {
+            background: #fff;
+            border: 1px solid var(--border-color);
+            padding: 25px;
+            border-radius: 16px;
+            box-shadow: var(--shadow-md);
+            display: flex;
+            flex-direction: column;
+            transition: all 0.3s ease-in-out;
+        }
+        
+        .info-card:hover {
+            transform: translateY(-5px);
+            box-shadow: var(--shadow-lg);
+            border-color: var(--secondary);
+        }
+
+        .info-card.grow {
+            flex-grow: 1;
+        }
+
+        .info-card h4 {
+            margin: 0 0 15px 0;
+            font-size: 22px;
+            color: var(--text-dark);
+            font-weight: 800;
+            display: flex;
+            align-items: center;
+        }
+
+        .info-card h4::before {
+            content: '🔖';
+            margin-right: 10px;
+        }
+
+        .info-card p,
+        .info-card ul {
+            margin: 0;
+            font-size: 17px;
+            color: var(--text-medium);
+            line-height: 1.7;
+        }
+
+        /* ==================== TABLES ==================== */
+        .mini-table {
+            width: 100%;
+            border-collapse: separate;
+            border-spacing: 0;
+            font-size: 16px;
+            overflow: hidden;
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+        }
+
+        .mini-table th,
+        .mini-table td {
+            border-bottom: 1px solid var(--border-color);
+            padding: 14px;
+            text-align: left;
+        }
+        
+        .mini-table tr:last-child td {
+            border-bottom: none;
+        }
+
+        .mini-table th {
+            background: var(--primary);
+            color: white;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            font-size: 15px;
+        }
+
+        .mini-table tbody tr:hover {
+            background: #fff7ed;
+        }
+
+        .mini-table tbody tr:nth-child(even) {
+            background: #f9fafb;
+        }
+
+        /* ==================== BADGES ==================== */
+        .badge-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+            gap: 12px;
+            margin-top: 15px;
+        }
+
+        .badge {
+            background-color: var(--primary-light);
+            border: 1px solid var(--primary);
+            color: var(--secondary);
+            padding: 12px 8px;
+            border-radius: 12px;
+            text-align: center;
+            font-size: 15px;
+            font-weight: 700;
+            transition: all 0.2s ease;
+            cursor: pointer;
+        }
+
+        .badge:hover {
+            transform: scale(1.05);
+            background: var(--primary);
+            color: white;
+            box-shadow: var(--shadow-md);
+        }
+
+        /* ==================== TIMELINE ==================== */
+        .timeline {
+            border-left: 3px solid var(--primary);
+            padding-left: 25px;
+            margin-top: 15px;
+        }
+
+        .timeline-item {
+            position: relative;
+            padding-bottom: 25px;
+        }
+
+        .timeline-item:last-child {
+            padding-bottom: 0;
+        }
+
+        .timeline-item::before {
+            content: '';
+            position: absolute;
+            left: -32px;
+            top: 5px;
+            width: 15px;
+            height: 15px;
+            border-radius: 50%;
+            background: var(--primary);
+            border: 3px solid #fff;
+        }
+
+        .timeline-title {
+            font-weight: 700;
+            font-size: 19px;
+            color: var(--text-dark);
+            margin-bottom: 6px;
+        }
+
+        .timeline-desc {
+            font-size: 17px;
+            color: var(--text-medium);
+            line-height: 1.7;
+        }
+
+        /* ==================== FLOW CHART ==================== */
+        .flow-chart {
+            display: flex;
+            align-items: center;
+            justify-content: space-around;
+            padding-top: 15px;
+            flex-wrap: wrap;
+        }
+
+        .flow-step {
+            text-align: center;
+            font-weight: 700;
+            font-size: 16px;
+            background: #f9fafb;
+            padding: 15px 10px;
+            border-radius: 12px;
+            border: 1px solid var(--border-color);
+            transition: all 0.2s ease;
+            min-width: 100px;
+        }
+
+        .flow-step:hover {
+            transform: translateY(-3px);
+            box-shadow: var(--shadow-md);
+            border-color: var(--primary);
+        }
+
+        .flow-arrow {
+            font-size: 30px;
+            color: var(--secondary);
+            font-weight: bold;
+        }
+        
+        /* ==================== FOOTER TAGS ==================== */
+        .slide-footer {
+            display: flex;
+            gap: 12px;
+            padding-top: 25px;
+            border-top: 1px solid var(--border-color);
+            margin-top: 30px;
+            flex-shrink: 0;
+            width: 100%;
+            flex-wrap: wrap;
+            position: relative;
+            z-index: 2;
+        }
+
+        .footer-tag {
+            background-color: var(--primary-light);
+            color: var(--secondary);
+            padding: 8px 18px;
+            border-radius: 20px;
+            font-size: 16px;
+            font-weight: 700;
+            border: 1px solid transparent;
+            transition: all 0.2s ease;
+            cursor: pointer;
+        }
+
+        .footer-tag:hover {
+            background: var(--primary);
+            color: white;
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-sm);
+        }
+
+        /* ==================== HERO SLIDE ==================== */
+        .hero-slide {
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            padding-top: 60px;
+            padding-bottom: 60px;
+        }
+
+        .hero-title {
+            font-size: 95px;
+            font-weight: 900;
+            color: var(--text-dark);
+            margin-bottom: 15px;
+            letter-spacing: -3px;
+        }
+
+        .hero-subtitle {
+            font-size: 34px;
+            color: var(--secondary);
+            margin-bottom: 50px;
+            font-weight: 700;
+        }
+
+        .hero-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 30px;
+            width: 100%;
+        }
+
+        .hero-tile {
+            background: #f9fafb;
+            padding: 30px;
+            border-radius: 20px;
+            border: 1px solid var(--border-color);
+            transition: all 0.3s ease;
+        }
+
+        .hero-tile:hover {
+            transform: translateY(-10px);
+            box-shadow: var(--shadow-lg);
+            border-color: var(--primary);
+        }
+
+        .hero-tile h3 {
+            color: var(--primary-dark);
+            border: none;
+            padding: 0;
+            margin-bottom: 12px;
+            font-size: 24px;
+        }
+
+        .hero-tile p {
+            margin: 0;
+            font-size: 18px;
+            color: var(--text-medium);
+            line-height: 1.7;
+            font-weight: 500;
+        }
+        
+        /* ==================== STAT BOXES ==================== */
+        .stat-box {
+            background: #f9fafb;
+            border: 1px solid var(--border-color);
+            border-radius: 16px;
+            padding: 20px;
+            text-align: center;
+            transition: all 0.2s ease;
+        }
+
+        .stat-box:hover {
+            transform: scale(1.05);
+            box-shadow: var(--shadow-md);
+        }
+
+        .stat-number {
+            font-size: 42px;
+            font-weight: 900;
+            color: var(--primary);
+            display: block;
+            margin-bottom: 8px;
+        }
+
+        .stat-label {
+            font-size: 16px;
+            color: var(--text-medium);
+            font-weight: 600;
+        }
+
+        /* ==================== QUICK FACT BOX ==================== */
+        .quick-fact {
+            background: #fffbeb;
+            border-left: 5px solid #facc15; /* yellow-400 */
+            padding: 15px 20px;
+            border-radius: 0 8px 8px 0;
+            margin: 15px 0;
+            position: relative;
+        }
+
+        .quick-fact::before {
+            content: '⚡';
+            font-size: 20px;
+            position: absolute;
+            left: -15px;
+            top: 50%;
+            transform: translateY(-50%);
+            background: white;
+            border-radius: 50%;
+            width: 30px;
+            height: 30px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: var(--shadow-sm);
+            color: #ca8a04; /* yellow-600 */
+        }
+
+        .quick-fact strong {
+            color: #a16207; /* yellow-700 */
+            font-weight: 800;
+        }
+        
+        /* ==================== ALERT BOX (NEW) ==================== */
+        /* Added a red alert box for critical info, based on quick-fact */
+        .alert-box {
+            background: #fef2f2; /* red-50 */
+            border-left: 5px solid #ef4444; /* red-500 */
+            padding: 15px 20px;
+            border-radius: 0 8px 8px 0;
+            margin: 15px 0;
+            position: relative;
+        }
+        
+        .alert-box::before {
+            content: '⚠️';
+            font-size: 20px;
+            position: absolute;
+            left: -15px;
+            top: 50%;
+            transform: translateY(-50%);
+            background: white;
+            border-radius: 50%;
+            width: 30px;
+            height: 30px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: var(--shadow-sm);
+            color: #b91c1c; /* red-700 */
+        }
+
+        .alert-box strong {
+            color: #b91c1c; /* red-700 */
+            font-weight: 800;
+        }
+
+
+        /* ==================== RESPONSIVE ==================== */
+        @media (max-width: 1100px) {
+            .slide {
+                padding: 30px 25px;
+            }
+
+            .slide-content {
+                flex-direction: column;
+            }
+
+            .main-column,
+            .side-column {
+                flex-basis: auto;
+                width: 100%;
+            }
+        }
+        
+        @media (max-width: 768px) {
+            .slides-container {
+                padding: 20px 10px;
+            }
+
+            .slide {
+                padding: 25px 20px;
+            }
+
+             .slide::after {
+                font-size: 120px;
+            }
+
+            .slide-header {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 15px;
+                margin-bottom: 25px;
+            }
+
+            .brand {
+                font-size: 30px;
+            }
+
+            .slide-title {
+                font-size: 36px;
+                text-align: left;
+            }
+
+            .slide-title::after {
+                left: 0;
+                right: auto;
+            }
+
+            .hero-grid,
+            .slide-content[style*="grid-template-columns"] {
+                grid-template-columns: 1fr !important;
+            }
+
+            h3 { font-size: 24px; }
+            .point-title { font-size: 19px; }
+            .point-desc, .point-list { font-size: 16px; padding-left: 25px;}
+            .info-card h4 { font-size: 20px; }
+            .info-card p, .info-card ul { font-size: 16px; }
+            .hero-title { font-size: 60px; }
+            .hero-subtitle { font-size: 24px; }
+            .hero-tile h3 { font-size: 22px; }
+            .hero-tile p { font-size: 16px; }
+
+            .mini-table {
+                font-size: 14px;
+            }
+            .mini-table th, .mini-table td {
+                padding: 10px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .slides-container {
+                padding: 15px 5px;
+            }
+            .slide {
+                padding: 20px 15px;
+                margin-bottom: 20px;
+            }
+             .slide::after {
+                font-size: 90px;
+            }
+            .slide-title { font-size: 30px; }
+            .hero-title { font-size: 48px; }
+            .hero-subtitle { font-size: 20px; }
+            
+            /* Final slide grid ko yahaan stack karenge */
+            .final-slide-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* ==================== FINAL SLIDE (from demo) ==================== */
+        .final-slide {
+            background: linear-gradient(135deg, #f5f3ff, #fdf2f8); /* Light purple to light pink gradient */
+            border-image: linear-gradient(90deg, #6d28d9, #db2777) 1; /* Purple to pink border */
+            text-align: center;
+            padding: 60px 40px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .final-slide-content {
+            max-width: 900px;
+            width: 100%;
+            z-index: 2;
+            position: relative;
+        }
+
+        .final-slide h2 {
+            font-family: 'Poppins', sans-serif;
+            font-size: 24px;
+            font-weight: 700;
+            color: #6d28d9; /* Indigo-700 */
+            margin-bottom: 8px;
+        }
+
+        .final-slide h3 {
+            font-family: 'Poppins', sans-serif;
+            font-size: 48px; 
+            font-weight: 900;
+            color: var(--text-dark);
+            margin-bottom: 15px; 
+            border: none;
+            padding: 0;
+            letter-spacing: -1px;
+            text-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+            display: block; /* Override global H3 */
+        }
+        
+        .final-slide h3::before {
+            content: none; /* Remove sparkle emoji */
+        }
+
+        .final-slide p {
+            font-size: 20px;
+            color: var(--text-medium);
+            margin-bottom: 40px;
+        }
+
+        .final-slide-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 30px;
+            margin-bottom: 40px;
+        }
+
+        .final-slide-box {
+            background: #ffffff;
+            padding: 30px;
+            border-radius: 20px;
+            box-shadow: var(--shadow-lg);
+            border: 1px solid var(--border-color);
+            transition: all 0.3s ease;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 12px;
+            text-align: center; 
+            text-decoration: none; 
+        }
+
+        .final-slide-box:hover {
+            transform: translateY(-12px); 
+            border-color: #6d28d9;
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.07); 
+        }
+
+        .final-slide-box .icon {
+            width: 50px;
+            height: 50px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+        }
+        
+        .final-slide-box .icon.offer {
+            background-color: #dcfce7; /* green-100 */
+            color: #22c55e; /* green-500 */
+        }
+        
+        .final-slide-box .icon.courses {
+            background-color: #e0f2fe; /* sky-100 */
+            color: #0ea5e9; /* sky-500 */
+        }
+        
+        .final-slide-box .icon.insta {
+            background-color: #fdf2f8; /* pink-100 */
+            color: #db2777; /* pink-600 */
+        }
+
+        .final-slide-box.insta-box h4 {
+            color: #db2777;
+        }
+        
+        .final-slide-box:hover h4 {
+            color: var(--text-dark);
+        }
+        .final-slide-box:hover span {
+            color: var(--text-light);
+        }
+        .final-slide-box.insta-box:hover h4 {
+            color: #db2777;
+        }
+        
+        .final-slide-box h4 {
+            font-family: 'Poppins', sans-serif;
+            font-size: 22px;
+            font-weight: 800;
+            color: var(--text-dark);
+            margin: 0;
+        }
+        
+        .final-slide-box h4::before {
+             content: none; /* Remove tag emoji */
+        }
+
+        .final-slide-box span {
+            font-size: 16px;
+            color: var(--text-light);
+            font-weight: 500;
+        }
+
+        .final-slide-divider {
+            width: 80%;
+            height: 2px;
+            background: repeating-linear-gradient(
+                90deg,
+                var(--border-color),
+                var(--border-color) 6px,
+                transparent 6px,
+                transparent 12px
+            );
+            margin: 0 auto 40px auto;
+        }
+
+        .final-slide-button {
+            font-family: 'Poppins', sans-serif;
+            display: inline-block; 
+            padding: 18px 40px;
+            font-size: 22px;
+            font-weight: 700;
+            color: white;
+            background: linear-gradient(90deg, var(--secondary), var(--primary));
+            border-radius: 16px;
+            text-decoration: none;
+            box-shadow: var(--shadow-lg);
+            transition: all 0.3s ease;
+        }
+
+        .final-slide-button:hover {
+            transform: translateY(-5px) scale(1.05);
+            box-shadow: 0 15px 25px -5px rgba(234, 88, 12, 0.3);
+        }
+    </style>
+</head>
+<body>
+    <main class="slides-container" id="slidesContainer">
+
+        <!-- ==================== SLIDE 1: HERO ==================== -->
+        <section class="slide hero-slide">
+            <div class="slide-number">1 / 10</div>
+            <div class="brand" style="position: absolute; top: 40px; left: 40px;">Prepe</div>
+            <h1 class="hero-title">Blood Banking 🩸</h1>
+            <p class="hero-subtitle">ABO और Rh Grouping को समझना (DMLT 1st Year)</p>
+            <div class="hero-grid">
+                <div class="hero-tile">
+                    <h3>Landsteiner's Law</h3>
+                    <p>RBC पर मौजूद Antigen का उल्टा Antibody, Plasma में होता है। (जैसे Group A में Antigen 'A' और Antibody 'Anti-B' होती है)।</p>
+                </div>
+                <div class="hero-tile">
+                    <h3>4 Blood Types</h3>
+                    <p>ABO सिस्टम में 4 मुख्य ग्रुप होते हैं: <strong>A, B, AB, और O</strong>. आपका ग्रुप इन पर निर्भर करता है।</p>
+                </div>
+                <div class="hero-tile">
+                    <h3>Universal Donor</h3>
+                    <p><strong>O Negative (O-)</strong> को 'Universal Donor' कहते हैं क्योंकि इसे इमरजेंसी में किसी को भी चढ़ाया जा सकता है।</p>
+                </div>
+                <div class="hero-tile">
+                    <h3>Universal Recipient</h3>
+                    <p><strong>AB Positive (AB+)</strong> को 'Universal Recipient' कहते हैं क्योंकि यह किसी भी ग्रुप से खून ले सकता है।</p>
+                </div>
+                <div class="hero-tile">
+                    <h3>Rh Factor</h3>
+                    <p>यह ब्लड का Positive (+) या Negative (-) होना बताता है। यह D-Antigen की उपस्थिति पर निर्भर करता है।</p>
+                </div>
+                <div class="hero-tile">
+                    <h3>Agglutination</h3>
+                    <p>यह Blood Grouping का मुख्य सिद्धांत है। जब Antigen और Antibody मिलते हैं, तो RBCs में 'Clumping' (गुच्छा) बन जाता है।</p>
+                </div>
+            </div>
+            <p style="margin-top: 40px; font-size: 20px; font-weight: 600; color: var(--text-medium);">Scroll for Complete Notes ↓</p>
+        </section>
+
+        <!-- ==================== SLIDE 2: INTRO TO BLOOD GROUPING ==================== -->
+        <section class="slide">
+            <div class="slide-number">2 / 10</div>
+            <div class="slide-header">
+                <div class="brand">Prepe</div>
+                <div class="slide-title">Blood Grouping Basics 🔬</div>
+            </div>
+            <div class="slide-content">
+                <div class="main-column">
+                    <h3>Blood Grouping के सिद्धांत</h3>
+                    <ul>
+                        <li>
+                            <div class="point-title"><span class="icon">🔴</span>Antigen (एंटीजन)</div>
+                            <p class="point-desc">यह RBC (लाल रक्त कोशिका) की सतह पर मौजूद एक प्रोटीन या शुगर मॉलिक्यूल है। यह बताता है कि आपका ब्लड ग्रुप क्या है (जैसे 'A' एंटीजन)।</p>
+                        </li>
+                        <li>
+                            <div class="point-title"><span class="icon">💧</span>Antibody (एंटीबॉडी)</div>
+                            <p class="point-desc">यह Plasma (प्लाज्मा) में मौजूद एक प्रोटीन है। यह "बाहरी" एंटीजन को पहचान कर उस पर हमला करता है। (जैसे Group A में 'Anti-B' एंटीबॉडी)।</p>
+                        </li>
+                        <li>
+                            <div class="point-title"><span class="icon"> clump </span>Agglutination (एग्लूटिनेशन)</div>
+                            <p class="point-desc">जब एक specific एंटीजन (जैसे A) अपनी specific एंटीबॉडी (जैसे Anti-A) के संपर्क में आता है, तो RBCs आपस में चिपक कर गुच्छा (Clump) बना लेती हैं। इसी को Agglutination कहते हैं।</p>
+                            <p class="point-example">Blood grouping test इसी 'clumping' को देखने पर आधारित है। Clumping हुई मतलब (+) Positive, नहीं हुई मतलब (-) Negative.</p>
+                        </li>
+                        <li>
+                            <div class="point-title"><span class="icon">⚖️</span>Landsteiner's Law (लैंडस्टीनर का नियम)</div>
+                            <ul class="point-list">
+                                <li><strong>नियम 1:</strong> अगर RBC पर कोई एंटीजन है, तो प्लाज्मा में उसकी कॉररेस्पोंडिंग एंटीबॉडी *नहीं* होगी। (जैसे 'A' एंटीजन के साथ 'Anti-A' नहीं हो सकती)।</li>
+                                <li><strong>नियम 2:</strong> अगर RBC पर कोई एंटीजन *नहीं* है, तो प्लाज्मा में उसकी कॉररेस्पोंडिंग एंटीबॉडी *होगी*। (जैसे Group O में 'A' और 'B' एंटीजन नहीं हैं, इसलिए 'Anti-A' और 'Anti-B' दोनों हैं)।</li>
+                            </ul>
+                        </li>
+                    </ul>
+                </div>
+                <div class="side-column">
+                    <div class="info-card">
+                        <h4>Blood Components 🩸</h4>
+                        <p style="margin-bottom: 15px;">खून के 2 मुख्य भाग होते हैं:</p>
+                        <ul style="list-style-type: '▸'; padding-left: 20px;">
+                            <li><strong>Cells (45%):</strong> RBCs, WBCs, Platelets</li>
+                            <li><strong>Plasma (55%):</strong> पानी, प्रोटीन, और Antibodies</li>
+                        </ul>
+                    </div>
+                    <div class="info-card grow">
+                        <h4>Importance (महत्व)</h4>
+                        <ul style="list-style-type: '▸'; padding-left: 20px;">
+                            <li><strong>Blood Transfusion (रक्त चढ़ाना):</strong> गलत ग्रुप का खून चढ़ाने से गंभीर reaction (agglutination) हो सकता है, जिससे मौत भी हो सकती है।</li>
+                            <li><strong>Pregnancy (गर्भावस्था):</strong> Rh- माँ और Rh+ बच्चे के मामले में (HDN)।</li>
+                            <li><strong>Medico-legal:</strong> पितृत्व (Paternity) विवादों में।</li>
+                        </ul>
+                    </div>
+                    <div class="badge-grid">
+                        <div class="badge">Antigen</div>
+                        <div class="badge">Antibody</div>
+                        <div class="badge">Agglutination</div>
+                        <div class="badge">RBC</div>
+                        <div class="badge">Plasma</div>
+                        <div class="badge">Landsteiner</div>
+                    </div>
+                </div>
+            </div>
+            <div class="slide-footer">
+                <div class="footer-tag">🎯 Key Concepts</div>
+                <div class="footer-tag">🔬 Antigen vs Antibody</div>
+                <div class="footer-tag">⚖️ Landsteiner's Law</div>
+                <div class="footer-tag">🔥 DMLT Foundation</div>
+            </div>
+        </section>
+
+        <!-- ==================== SLIDE 3: ABO SYSTEM OVERVIEW ==================== -->
+        <section class="slide">
+            <div class="slide-number">3 / 10</div>
+            <div class="slide-header">
+                <div class="brand">Prepe</div>
+                <div class="slide-title">ABO System 🅰️🅱️🅾️</div>
+            </div>
+            <div class="slide-content">
+                <div class="main-column">
+                    <h3>ABO System Explained</h3>
+                    <ul>
+                        <li>
+                            <div class="point-title"><span class="icon">🅰️</span>Blood Group A</div>
+                            <ul class="point-list">
+                                <li><strong>RBC Antigen:</strong> A Antigen</li>
+                                <li><strong>Plasma Antibody:</strong> Anti-B Antibody</li>
+                                <li><strong>Genotype (जीनोटाइप):</strong> AA or AO</li>
+                            </ul>
+                        </li>
+                        <li>
+                            <div class="point-title"><span class="icon">🅱️</span>Blood Group B</div>
+                            <ul class="point-list">
+                                <li><strong>RBC Antigen:</strong> B Antigen</li>
+                                <li><strong>Plasma Antibody:</strong> Anti-A Antibody</li>
+                                <li><strong>Genotype (जीनोटाइप):</strong> BB or BO</li>
+                            </ul>
+                        </li>
+                        <li>
+                            <div class="point-title"><span class="icon">🆎</span>Blood Group AB</div>
+                            <ul class="point-list">
+                                <li><strong>RBC Antigen:</strong> A and B Antigens</li>
+                                <li><strong>Plasma Antibody:</strong> None (कोई नहीं)</li>
+                                <li><strong>Genotype (जीनोटाइप):</strong> AB</li>
+                                <li><strong>Fact:</strong> Universal Recipient (सबसे ले सकता है)।</li>
+                            </ul>
+                        </li>
+                        <li>
+                            <div class="point-title"><span class="icon">🅾️</span>Blood Group O</div>
+                            <ul class="point-list">
+                                <li><strong>RBC Antigen:</strong> None (कोई नहीं)</li>
+                                <li><strong>Plasma Antibody:</strong> Anti-A and Anti-B</li>
+                                <li><strong>Genotype (जीनोटाइप):</strong> OO</li>
+                                <li><strong>Fact:</strong> Universal Donor (सबको दे सकता है)।</li>
+                            </ul>
+                        </li>
+                    </ul>
+                </div>
+                <div class="side-column">
+                    <div class="info-card" style="padding: 15px;">
+                        <h4 style="margin-bottom: 20px;">ABO Compatibility Chart (कौन किसे दे सकता है)</h4>
+                        <table class="mini-table">
+                            <thead>
+                                <tr>
+                                    <th>Group</th>
+                                    <th>Antigen (RBC पर)</th>
+                                    <th>Antibody (Plasma में)</th>
+                                    <th>Can Donate To (इन्हें दे सकता है)</th>
+                                    <th>Can Receive From (इनसे ले सकता है)</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td><strong>A</strong></td>
+                                    <td>A</td>
+                                    <td>Anti-B</td>
+                                    <td>A, AB</td>
+                                    <td>A, O</td>
+                                </tr>
+                                <tr>
+                                    <td><strong>B</strong></td>
+                                    <td>B</td>
+                                    <td>Anti-A</td>
+                                    <td>B, AB</td>
+                                    <td>B, O</td>
+                                </tr>
+                                <tr>
+                                    <td><strong>AB</strong></td>
+                                    <td>A and B</td>
+                                    <td>None</td>
+                                    <td>AB</td>
+                                    <td>A, B, AB, O</td>
+                                </tr>
+                                <tr>
+                                    <td><strong>O</strong></td>
+                                    <td>None</td>
+                                    <td>Anti-A, Anti-B</td>
+                                    <td>A, B, AB, O</td>
+                                    <td>O</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+            <div class="slide-footer">
+                <div class="footer-tag">🅰️🅱️🅾️ The 4 Groups</div>
+                <div class="footer-tag">📊 Compatibility Chart</div>
+                <div class="footer-tag">🩸 Donor & Recipient</div>
+                <div class="footer-tag">📝 Most Important Table</div>
+            </div>
+        </section>
+
+        <!-- ==================== SLIDE 4: TUBE METHOD MATERIALS ==================== -->
+        <section class="slide">
+            <div class="slide-number">4 / 10</div>
+            <div class="slide-header">
+                <div class="brand">Prepe</div>
+                <div class="slide-title">Tube Method: Materials 🧪</div>
+            </div>
+            <div class="slide-content">
+                <div class="main-column">
+                    <h3>Required Materials (आवश्यक सामग्री)</h3>
+                    <ul>
+                        <li>
+                            <div class="point-title"><span class="icon">🔬</span>Reagents (अभिकर्मक)</div>
+                            <ul class="point-list">
+                                <li><strong>Anti-A Sera:</strong> नीले (Blue) रंग का होता है। इसमें Anti-A एंटीबॉडी होती हैं।</li>
+                                <li><strong>Anti-B Sera:</strong> पीले (Yellow) रंग का होता है। इसमें Anti-B एंटीबॉडी होती हैं।</li>
+                                <li><strong>Anti-D Sera:</strong> रंगहीन (Colorless) होता है। Rh फैक्टर जांचने के लिए।</li>
+                                <li><strong>Normal Saline (0.85% NaCl):</strong> RBCs को धोने और सस्पेंशन बनाने के लिए।</li>
+                            </ul>
+                        </li>
+                        <li>
+                            <div class="point-title"><span class="icon">🧪</span>Glassware (कांच के सामान)</div>
+                            <ul class="point-list">
+                                <li><strong>Test Tubes (परखनली):</strong> साफ, सूखी, 12x75mm की छोटी ट्यूब्स।</li>
+                                <li><strong>Test Tube Rack (रैक):</strong> ट्यूब्स को रखने के लिए।</li>
+                                <li><strong>Pasteur Pipettes / Droppers:</strong> Reagents और sample डालने के लिए।</li>
+                            </ul>
+                        </li>
+                        <li>
+                            <div class="point-title"><span class="icon">🌀</span>Equipment (उपकरण)</div>
+                            <ul class="point-list">
+                                <li><strong>Centrifuge (सेंट्रीफ्यूज):</strong> यह सबसे महत्वपूर्ण है। RBCs को जल्दी से settle करने और clumping देखने के लिए।</li>
+                                <li><strong>Marker Pen:</strong> ट्यूब्स पर A, B, D आदि label करने के लिए।</li>
+                            </ul>
+                        </li>
+                        <li>
+                            <div class="point-title"><span class="icon">🩸</span>Sample (नमूना)</div>
+                            <ul class="point-list">
+                                <li><strong>Whole Blood:</strong> EDTA (Purple Top) शीशी में लिया गया खून। (RBCs के लिए)</li>
+                                <li><strong>Serum/Plasma:</strong> Plain (Red Top) या Clot-activator शीशी से। (Antibodies के लिए)</li>
+                            </ul>
+                        </li>
+                    </ul>
+                </div>
+                <div class="side-column">
+                    <div class="info-card">
+                        <h4>Why Tube Method? (ट्यूब विधि क्यों?)</h4>
+                        <p style="margin-bottom: 15px;">Slide method (स्लाइड विधि) से बेहतर है क्योंकि:</p>
+                        <ul style="list-style-type: '▸'; padding-left: 20px;">
+                            <li><strong>More Sensitive (अधिक संवेदनशील):</strong> कमजोर reactions (weak agglutination) भी पकड़ में आ जाते हैं।</li>
+                            <li><strong>Centrifugation:</strong> यह Antigen-Antibody reaction को तेज करता है।</li>
+                            <li><strong>Less Drying:</strong> Reagent सूखता नहीं है, false positive नहीं आता।</li>
+                            <li><strong>Gold Standard:</strong> ब्लड बैंक में इसे ही 'गोल्ड स्टैण्डर्ड' माना जाता है।</li>
+                        </ul>
+                    </div>
+                    <div class="info-card grow">
+                        <h4>RBC Suspension (सस्पेंशन) बनाना</h4>
+                        <p style="margin-bottom: 15px;">हम टेस्ट में सीधा खून नहीं डालते, 3-5% RBC सस्पेंशन डालते हैं:</p>
+                        <ul style="list-style-type: '▸'; padding-left: 20px;">
+                            <li>1. एक ट्यूब में 2-3 बूँद खून लें।</li>
+                            <li>2. उसमें Normal Saline भर कर wash करें।</li>
+                            <li>3. Centrifuge करें, ऊपर का पानी (supernatant) फेंक दें।</li>
+                            <li>4. ऐसा 3 बार करें (Washing)।</li>
+                            <li>5. आखिरी में 1 बूँद "washed RBCs" को 19 बूँद saline में मिलाएं (यह 5% सस्पेंशन है)।</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+            <div class="slide-footer">
+                <div class="footer-tag">🧪 Reagents</div>
+                <div class="footer-tag">🌀 Centrifuge</div>
+                <div class="footer-tag">🩸 Sample Prep</div>
+                <div class="footer-tag">🔬 Gold Standard</div>
+            </div>
+        </section>
+
+        <!-- ==================== SLIDE 5: FORWARD GROUPING ==================== -->
+        <section class="slide">
+            <div class="slide-number">5 / 10</div>
+            <div class="slide-header">
+                <div class="brand">Prepe</div>
+                <div class="slide-title">ABO: Forward Grouping 🅰️</div>
+            </div>
+            <div class="slide-content">
+                <div class="main-column">
+                    <h3>Forward Grouping (Cell Grouping)</h3>
+                    <p style="font-size: 18px; color: var(--text-medium); margin-bottom: 20px; padding: 15px; background: #f9fafb; border-radius: 12px;">
+                       <strong>🎯 उद्देश्य:</strong> मरीज़ की <strong>RBCs पर</strong> कौन सा <strong>Antigen</strong> (A या B) है, यह पता लगाना।
+                    </p>
+                    <h3>Procedure (प्रक्रिया)</h3>
+                    <ul>
+                        <li>
+                            <div class="point-title"><span class="icon">1️⃣</span>Labeling (लेबलिंग)</div>
+                            <p class="point-desc">दो साफ test tubes लें। एक पर 'A' और दूसरी पर 'B' लिखें।</p>
+                        </li>
+                        <li>
+                            <div class="point-title"><span class="icon">2️⃣</span>Add Antisera (एंटीसेरा डालें)</div>
+                            <ul class="point-list">
+                                <li>'A' ट्यूब में 1 बूँद Anti-A Sera (Blue) डालें।</li>
+                                <li>'B' ट्यूब में 1 बूँद Anti-B Sera (Yellow) डालें।</li>
+                            </ul>
+                        </li>
+                        <li>
+                            <div class="point-title"><span class="icon">3️⃣</span>Add RBCs (RBCs डालें)</div>
+                            <p class="point-desc">दोनों ('A' और 'B') ट्यूबों में 1-1 बूँद मरीज़ का 5% RBC Suspension डालें।</p>
+                        </li>
+                        <li>
+                            <div class="point-title"><span class="icon">4️⃣</span>Mix & Centrifuge ( मिलाएं और घुमाएं)</div>
+                            <ul class="point-list">
+                                <li>ट्यूबों को धीरे से मिलाएं।</li>
+                                <li>1 मिनट के लिए 1000 RPM पर Centrifuge करें।</li>
+                            </ul>
+                        </li>
+                         <li>
+                            <div class="point-title"><span class="icon">5️⃣</span>Read Result (परिणाम देखें)</div>
+                            <ul class="point-list">
+                                <li>ट्यूब को धीरे से हिलाएं (dislodge the cell button)।</li>
+                                <li>Agglutination (clumping) की जांच करें।</li>
+                            </ul>
+                        </li>
+                    </ul>
+                </div>
+                <div class="side-column">
+                    <div class="info-card">
+                        <h4>Reading the Reaction (Reaction पढ़ना)</h4>
+                        <p style="margin-bottom: 15px;">Clumping को ग्रेड दिया जाता है:</p>
+                        <ul style="list-style-type: '▸'; padding-left: 20px;">
+                            <li><strong>4+ :</strong> एक बड़ा clump, साफ background</li>
+                            <li><strong>3+ :</strong> कई बड़े clumps</li>
+                            <li><strong>2+ :</strong> मध्यम आकार के clumps</li>
+                            <li><strong>1+ :</strong> छोटे clumps, लाल background</li>
+                            <li><strong>0 :</strong> कोई clumping नहीं (Negative)</li>
+                        </ul>
+                    </div>
+                    <div class="info-card grow">
+                        <h4>Forward Grouping Interpretation</h4>
+                        <table class="mini-table">
+                            <thead>
+                                <tr>
+                                    <th>Anti-A Tube (Blue)</th>
+                                    <th>Anti-B Tube (Yellow)</th>
+                                    <th>Blood Group (रक्त समूह)</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td><strong>Agglutination (+)</strong></td>
+                                    <td>No Agglutination (0)</td>
+                                    <td style="font-weight: bold; font-size: 18px;">A</td>
+                                </tr>
+                                <tr>
+                                    <td>No Agglutination (0)</td>
+                                    <td><strong>Agglutination (+)</strong></td>
+                                    <td style="font-weight: bold; font-size: 18px;">B</td>
+                                </tr>
+                                <tr>
+                                    <td><strong>Agglutination (+)</strong></td>
+                                    <td><strong>Agglutination (+)</strong></td>
+                                    <td style="font-weight: bold; font-size: 18px;">AB</td>
+                                </tr>
+                                <tr>
+                                    <td>No Agglutination (0)</td>
+                                    <td>No Agglutination (0)</td>
+                                    <td style="font-weight: bold; font-size: 18px;">O</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+            <div class="slide-footer">
+                <div class="footer-tag">🅰️ Forward Grouping</div>
+                <div class="footer-tag">🔴 Checking RBC Antigen</div>
+                <div class="footer-tag">🧪 Tube Method Step-by-Step</div>
+                <div class="footer-tag">📊 Result Table</div>
+            </div>
+        </section>
+
+        <!-- ==================== SLIDE 6: REVERSE GROUPING ==================== -->
+        <section class="slide">
+            <div class="slide-number">6 / 10</div>
+            <div class="slide-header">
+                <div class="brand">Prepe</div>
+                <div class="slide-title">ABO: Reverse Grouping 🅱️</div>
+            </div>
+            <div class="slide-content">
+                <div class="main-column">
+                    <h3>Reverse Grouping (Serum Grouping)</h3>
+                    <p style="font-size: 18px; color: var(--text-medium); margin-bottom: 20px; padding: 15px; background: #f9fafb; border-radius: 12px;">
+                       <strong>🎯 उद्देश्य:</strong> मरीज़ के <strong>Plasma/Serum में</strong> कौन सी <strong>Antibody</strong> (Anti-A या Anti-B) है, यह पता लगाना।
+                       <br><strong>Note:</strong> यह Forward Grouping का 'Cross-check' (क्रॉस-चेक) है।
+                    </p>
+                    <h3>Procedure (प्रक्रिया)</h3>
+                    <ul>
+                        <li>
+                            <div class="point-title"><span class="icon">1️⃣</span>Labeling (लेबलिंग)</div>
+                            <p class="point-desc">दो साफ test tubes लें। एक पर 'A-Cell' और दूसरी पर 'B-Cell' लिखें।</p>
+                        </li>
+                        <li>
+                            <div class="point-title"><span class="icon">2️⃣</span>Add Serum (सीरम डालें)</div>
+                            <p class="point-desc"><strong>दोनों</strong> ('A-Cell' और 'B-Cell') ट्यूबों में 2-2 बूँद मरीज़ का <strong>Serum</strong> या Plasma डालें।</p>
+                        </li>
+                        <li>
+                            <div class="point-title"><span class="icon">3️⃣</span>Add Known Cells (ज्ञात Cells डालें)</div>
+                            <ul class="point-list">
+                                <li>'A-Cell' ट्यूब में 1 बूँद 5% Known Group 'A' Cells डालें।</li>
+                                <li>'B-Cell' ट्यूब में 1 बूँद 5% Known Group 'B' Cells डालें।</li>
+                            </ul>
+                        </li>
+                        <li>
+                            <div class="point-title"><span class="icon">4️⃣</span>Mix & Centrifuge ( मिलाएं और घुमाएं)</div>
+                            <p class="point-desc">ट्यूबों को मिलाएं और 1 मिनट के लिए 1000 RPM पर Centrifuge करें।</p>
+                        </li>
+                         <li>
+                            <div class="point-title"><span class="icon">5️⃣</span>Read Result (परिणाम देखें)</div>
+                            <p class="point-desc">Agglutination (clumping) की जांच करें।</p>
+                        </li>
+                    </ul>
+                </div>
+                <div class="side-column">
+                    <div class="info-card">
+                        <h4>Why Reverse Grouping? (क्यों?)</h4>
+                        <p>यह Landsteiner's Law को confirm करता है। अगर Forward Grouping में 'Group A' आया है (Antigen A), तो Reverse Grouping में 'Anti-B' (B-Cell से clump) आना ही चाहिए।</p>
+                        <div class="alert-box" style="margin-top: 15px;">
+                            <strong>Important:</strong> Reverse Grouping 6 महीने से छोटे शिशुओं (infants) में नहीं की जाती, क्योंकि उनमें खुद की antibodies नहीं बनी होती हैं।
+                        </div>
+                    </div>
+                    <div class="info-card grow">
+                        <h4>Reverse Grouping Interpretation</h4>
+                        <table class="mini-table">
+                            <thead>
+                                <tr>
+                                    <th>'A' Cells Tube</th>
+                                    <th>'B' Cells Tube</th>
+                                    <th>Blood Group (रक्त समूह)</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>No Agglutination (0)</td>
+                                    <td><strong>Agglutination (+)</strong></td>
+                                    <td style="font-weight: bold; font-size: 18px;">A</td>
+                                </tr>
+                                <tr>
+                                    <td><strong>Agglutination (+)</strong></td>
+                                    <td>No Agglutination (0)</td>
+                                    <td style="font-weight: bold; font-size: 18px;">B</td>
+                                </tr>
+                                <tr>
+                                    <td>No Agglutination (0)</td>
+                                    <td>No Agglutination (0)</td>
+                                    <td style="font-weight: bold; font-size: 18px;">AB</td>
+                                </tr>
+                                <tr>
+                                    <td><strong>Agglutination (+)</strong></td>
+                                    <td><strong>Agglutination (+)</strong></td>
+                                    <td style="font-weight: bold; font-size: 18px;">O</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+            <div class="slide-footer">
+                <div class="footer-tag">🅱️ Reverse Grouping</div>
+                <div class="footer-tag">💧 Checking Serum Antibody</div>
+                <div class="footer-tag">🔄 Cross-Check</div>
+                <div class="footer-tag">📊 Result Table</div>
+            </div>
+        </section>
+
+        <!-- ==================== SLIDE 7: FINAL ABO INTERPRETATION ==================== -->
+        <section class="slide">
+            <div class="slide-number">7 / 10</div>
+            <div class="slide-header">
+                <div class="brand">Prepe</div>
+                <div class="slide-title">Final ABO Interpretation 💡</div>
+            </div>
+            <div class="slide-content" style="display: block;">
+                <h3 style="text-align: center; border: none; font-size: 30px;">Final Result: Forward & Reverse Must Match!</h3>
+                <p style="text-align: center; font-size: 18px; color: var(--text-medium); margin-top: -20px; margin-bottom: 30px;">
+                    अंतिम परिणाम के लिए, फॉरवर्ड और रिवर्स ग्रुपिंग एक दूसरे से मेल खानी चाहिए।
+                </p>
+                <table class="mini-table" style="width: 100%; font-size: 17px;">
+                    <thead>
+                        <tr style="background: linear-gradient(135deg, var(--primary), var(--secondary));">
+                            <th colspan="2" style="text-align: center; font-size: 19px;">Forward Grouping (Cell)</th>
+                            <th colspan="2" style="text-align: center; font-size: 19px;">Reverse Grouping (Serum)</th>
+                            <th rowspan="2" style="text-align: center; font-size: 19px; vertical-align: middle;">Final Blood Group (अंतिम समूह)</th>
+                        </tr>
+                        <tr>
+                            <th style="text-align: center;">Anti-A</th>
+                            <th style="text-align: center;">Anti-B</th>
+                            <th style="text-align: center;">A-Cells</th>
+                            <th style="text-align: center;">B-Cells</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr style="font-weight: bold; background-color: #fff7ed;">
+                            <td style="text-align: center; font-size: 20px;">+</td>
+                            <td style="text-align: center; font-size: 20px;">0</td>
+                            <td style="text-align: center; font-size: 20px;">0</td>
+                            <td style="text-align: center; font-size: 20px;">+</td>
+                            <td style="text-align: center; font-size: 24px; color: var(--secondary);">GROUP A</td>
+                        </tr>
+                        <tr style="font-weight: bold;">
+                            <td style="text-align: center; font-size: 20px;">0</td>
+                            <td style="text-align: center; font-size: 20px;">+</td>
+                            <td style="text-align: center; font-size: 20px;">+</td>
+                            <td style="text-align: center; font-size: 20px;">0</td>
+                            <td style="text-align: center; font-size: 24px; color: var(--secondary);">GROUP B</td>
+                        </tr>
+                        <tr style="font-weight: bold; background-color: #fff7ed;">
+                            <td style="text-align: center; font-size: 20px;">+</td>
+                            <td style="text-align: center; font-size: 20px;">+</td>
+                            <td style="text-align: center; font-size: 20px;">0</td>
+                            <td style="text-align: center; font-size: 20px;">0</td>
+                            <td style="text-align: center; font-size: 24px; color: var(--secondary);">GROUP AB</td>
+                        </tr>
+                        <tr style="font-weight: bold;">
+                            <td style="text-align: center; font-size: 20px;">0</td>
+                            <td style="text-align: center; font-size: 20px;">0</td>
+                            <td style="text-align: center; font-size: 20px;">+</td>
+                            <td style="text-align: center; font-size: 20px;">+</td>
+                            <td style="text-align: center; font-size: 24px; color: var(--secondary);">GROUP O</td>
+                        </tr>
+                    </tbody>
+                </table>
+                <div class="alert-box" style="margin-top: 30px;">
+                    <strong>Discrepancy (विसंगति):</strong> अगर फॉरवर्ड और रिवर्स ग्रुपिंग मैच नहीं होती है (जैसे Forward में A और Reverse में भी A आये), तो यह 'Discrepancy' कहलाती है। इसका मतलब है कि टेस्ट में कोई गड़बड़ है (जैसे cold antibodies, sub-group, या sample mix-up)। ऐसे में रिजल्ट नहीं देना चाहिए और समस्या को सुलझाना चाहिए।
+                </div>
+            </div>
+            <div class="slide-footer">
+                <div class="footer-tag">💡 Final Result</div>
+                <div class="footer-tag">🔄 Match Forward & Reverse</div>
+                <div class="footer-tag">⚠️ Discrepancy Alert</div>
+                <div class="footer-tag">🔥 DMLT Practical Exam</div>
+            </div>
+        </section>
+
+        <!-- ==================== SLIDE 8: THE Rh FACTOR ==================== -->
+        <section class="slide">
+            <div class="slide-number">8 / 10</div>
+            <div class="slide-header">
+                <div class="brand">Prepe</div>
+                <div class="slide-title">The Rh Factor (RhD) ➕➖</div>
+            </div>
+            <div class="slide-content">
+                <div class="main-column">
+                    <h3>Rh System Explained</h3>
+                    <ul>
+                        <li>
+                            <div class="point-title"><span class="icon">🐒</span>Discovery (खोज)</div>
+                            <p class="point-desc">इसे Landsteiner और Wiener ने 1940 में Rhesus Monkeys (रीसस बंदर) में खोजा था। इसीलिए इसे Rh फैक्टर कहते हैं।</p>
+                        </li>
+                        <li>
+                            <div class="point-title"><span class="icon">🧬</span>The 'D' Antigen ('डी' एंटीजन)</div>
+                            <p class="point-desc">Rh सिस्टम में 50 से अधिक एंटीजन हैं, लेकिन 'D' एंटीजन सबसे महत्वपूर्ण (most immunogenic) है। जब हम 'Rh Positive' कहते हैं, तो हमारा मतलब 'D-Positive' होता है।</p>
+                        </li>
+                        <li>
+                            <div class="point-title"><span class="icon">➕</span>Rh Positive (Rh+)</div>
+                            <ul class="point-list">
+                                <li><strong>Meaning:</strong> RBCs की सतह पर 'D' Antigen मौजूद है।</li>
+                                <li><strong>Antibody:</strong> प्लाज्मा में Anti-D एंटीबॉडी *नहीं* होती है।</li>
+                                <li><strong>Population:</strong> भारत में लगभग 93-95% लोग Rh+ होते हैं।</li>
+                            </ul>
+                        </li>
+                        <li>
+                            <div class="point-title"><span class="icon">➖</span>Rh Negative (Rh-)</div>
+                            <ul class="point-list">
+                                <li><strong>Meaning:</strong> RBCs की सतह पर 'D' Antigen अनुपस्थित (absent) है।</li>
+                                <li><strong>Antibody:</strong> प्लाज्मा में Anti-D एंटीबॉडी *स्वाभाविक रूप से नहीं* होती है।</li>
+                                <li><strong>Important:</strong> यह एंटीबॉडी केवल Rh+ खून के संपर्क में आने पर (जैसे गलत ट्रांसफ्यूजन या प्रेगनेंसी) ही बनती है।</li>
+                            </ul>
+                        </li>
+                    </ul>
+                </div>
+                <div class="side-column">
+                    <div class="info-card">
+                        <h4>Clinical Importance (नैदानिक महत्व)</h4>
+                        <ul style="list-style-type: '▸'; padding-left: 20px;">
+                            <li><strong>Blood Transfusion:</strong> एक Rh- व्यक्ति को Rh+ खून नहीं देना चाहिए। पहली बार में तो कुछ नहीं होगा, पर शरीर Anti-D बना लेगा। दूसरी बार Rh+ खून मिलते ही गंभीर ट्रांसफ्यूजन रिएक्शन होगा।</li>
+                            <li><strong>Pregnancy (HDN):</strong> यह सबसे महत्वपूर्ण है।</li>
+                        </ul>
+                    </div>
+                    <div class="info-card grow">
+                        <h4>Timeline: HDN (Hemolytic Disease of Newborn)</h4>
+                        <p style="margin-bottom: 15px;">यह तब होता है जब माँ Rh- हो और बच्चा Rh+ हो:</p>
+                        <div class="timeline">
+                            <div class="timeline-item">
+                                <div class="timeline-title">1. First Pregnancy (पहली गर्भावस्था)</div>
+                                <div class="timeline-desc">Rh- माँ का Rh+ बच्चा। Delivery के समय बच्चे का खून माँ के संपर्क में आता है। माँ का शरीर Anti-D एंटीबॉडी बनाना शुरू कर देता है। (पहला बच्चा सुरक्षित)</div>
+                            </div>
+                            <div class="timeline-item">
+                                <div class="timeline-title">2. Second Pregnancy (दूसरी गर्भावस्था)</div>
+                                <div class="timeline-desc">अगर दूसरा बच्चा भी Rh+ है, तो माँ के शरीर में पहले से मौजूद Anti-D एंटीबॉडी प्लेसेंटा को पार कर बच्चे के Rh+ RBCs पर हमला कर देती हैं। इससे बच्चे को (HDN) हो जाता है।</div>
+                            </div>
+                            <div class="timeline-item">
+                                <div class="timeline-title">Solution: RhoGAM</div>
+                                <div class="timeline-desc">Rh- माँ को 28 सप्ताह पर और delivery के 72 घंटों के भीतर 'RhoGAM' (Anti-D) का इंजेक्शन दिया जाता है, जो माँ के शरीर में एंटीबॉडी बनने से रोकता है।</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="slide-footer">
+                <div class="footer-tag">➕➖ Positive vs Negative</div>
+                <div class="footer-tag">🧬 'D' Antigen</div>
+                <div class="footer-tag">🤰 HDN & Pregnancy</div>
+                <div class="footer-tag">💉 RhoGAM</div>
+            </div>
+        </section>
+
+        <!-- ==================== SLIDE 9: Rh GROUPING TUBE METHOD ==================== -->
+        <section class="slide">
+            <div class="slide-number">9 / 10</div>
+            <div class="slide-header">
+                <div class="brand">Prepe</div>
+                <div class="slide-title">Rh Grouping (Anti-D) 💉</div>
+            </div>
+            <div class="slide-content">
+                <div class="main-column">
+                    <h3>Rh (D) Grouping Procedure</h3>
+                    <p style="font-size: 18px; color: var(--text-medium); margin-bottom: 20px; padding: 15px; background: #f9fafb; border-radius: 12px;">
+                       <strong>🎯 उद्देश्य:</strong> मरीज़ की <strong>RBCs पर</strong> 'D' Antigen है या नहीं, यह पता लगाना।
+                    </p>
+                    <ul>
+                        <li>
+                            <div class="point-title"><span class="icon">1️⃣</span>Labeling (लेबलिंग)</div>
+                            <p class="point-desc">दो साफ test tubes लें। एक पर 'D' (Test) और दूसरी पर 'C' (Control) लिखें।</p>
+                        </li>
+                        <li>
+                            <div class="point-title"><span class="icon">2️⃣</span>Add Antisera (एंटीसेरा डालें)</div>
+                            <ul class="point-list">
+                                <li>'D' ट्यूब में 1 बूँद <strong>Anti-D Sera</strong> डालें।</li>
+                                <li>'C' ट्यूब में 1 बूँद <strong>Rh Control</strong> Reagent डालें। (यह Anti-D जैसा ही दिखता है पर इसमें एंटीबॉडी नहीं होती)।</li>
+                            </ul>
+                        </li>
+                        <li>
+                            <div class="point-title"><span class="icon">3️⃣</span>Add RBCs (RBCs डालें)</div>
+                            <p class="point-desc"><strong>दोनों</strong> ('D' और 'C') ट्यूबों में 1-1 बूँद मरीज़ का 5% RBC Suspension डालें।</p>
+                        </li>
+                        <li>
+                            <div class="point-title"><span class="icon">4️⃣</span>Mix & Centrifuge ( मिलाएं और घुमाएं)</div>
+                            <p class="point-desc">ट्यूबों को मिलाएं और 1 मिनट के लिए 1000 RPM पर Centrifuge करें।</p>
+                        </li>
+                         <li>
+                            <div class="point-title"><span class="icon">5️⃣</span>Read Result (परिणाम देखें)</div>
+                            <p class="point-desc">Agglutination (clumping) की जांच करें।</p>
+                        </li>
+                    </ul>
+                </div>
+                <div class="side-column">
+                    <div class="info-card grow">
+                        <h4>Rh Grouping Interpretation</h4>
+                        <table class="mini-table">
+                            <thead>
+                                <tr>
+                                    <th>'D' Tube (Test)</th>
+                                    <th>'C' Tube (Control)</th>
+                                    <th>Result (परिणाम)</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr style="font-weight: bold; background-color: #f0fdf4;">
+                                    <td style="text-align: center; font-size: 20px;">+</td>
+                                    <td style="text-align: center; font-size: 20px;">0</td>
+                                    <td style="text-align: center; font-size: 24px; color: #16a34a;">Rh Positive (+)</td>
+                                </tr>
+                                <tr style="font-weight: bold; background-color: #fef2f2;">
+                                    <td style="text-align: center; font-size: 20px;">0</td>
+                                    <td style="text-align: center; font-size: 20px;">0</td>
+                                    <td style="text-align: center; font-size: 24px; color: #dc2626;">Rh Negative (-)</td>
+                                </tr>
+                                <tr style="font-weight: bold; background-color: #fffbeb;">
+                                    <td style="text-align: center; font-size: 20px;">+</td>
+                                    <td style="text-align: center; font-size: 20px;">+</td>
+                                    <td style="text-align: center; font-size: 24px; color: #d97706;">Invalid (अमान्य)</td>
+                                </tr>
+                                <tr style="font-weight: bold; background-color: #fffbeb;">
+                                    <td style="text-align: center; font-size: 20px;">0</td>
+                                    <td style="text-align: center; font-size: 20px;">+</td>
+                                    <td style="text-align: center; font-size: 24px; color: #d97706;">Invalid (अमान्य)</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                     <div class="alert-box" style="margin-top: 15px;">
+                        <strong>The Control Tube is CRITICAL!</strong><br>
+                        'C' (Control) ट्यूब हमेशा Negative (0) आनी चाहिए। अगर Control Tube में clumping (+) आती है, तो इसका मतलब है कि मरीज़ की RBCs खुद-ब-खुद (auto-agglutination) चिपक रही हैं। यह test 'Invalid' (अमान्य) है और इसे दोबारा करना होगा।
+                    </div>
+                     <div class="info-card">
+                        <h4>Weak D (Du) Test</h4>
+                        <p>कुछ लोगों में 'D' एंटीजन बहुत कमजोर होता है। अगर 'D' ट्यूब Negative आती है, तो सभी डोनर्स (donors) और Rh- माँ के बच्चों का 'Weak D' (Du) टेस्ट करना ज़रूरी होता है, जो 37°C incubation के बाद किया जाता है।</p>
+                    </div>
+                </div>
+            </div>
+            <div class="slide-footer">
+                <div class="footer-tag">💉 Anti-D Test</div>
+                <div class="footer-tag">©️ Control Tube is Must</div>
+                <div class="footer-tag">⚠️ Invalid Results</div>
+                <div class="footer-tag">🔬 Weak D (Du)</div>
+            </div>
+        </section>
+
+        <!-- ==================== SLIDE 10: FINAL WORDS (FROM DEMO) ==================== -->
+        <!-- This slide is an exact copy of the final slide from the user's demo file, as requested -->
+        <section class="slide final-slide">
+            <div class="slide-number">10 / 10</div>
+            <div class="final-slide-content">
+                <h2>Welcome to Prepe</h2>
+                <h3>अपनी तैयारी को नई उड़ान दें!</h3>
+                <p>हमारे अन्य बेहतरीन कोर्सेस भी देखें।</p>
+                
+                <div class="final-slide-grid">
+                    <!-- Box 1: Offer -->
+                    <a href="https://offer.prepeai.in" class="final-slide-box" target="_blank" rel="noopener noreferrer">
+                        <div class="icon offer">
+                            <!-- Inline SVG from Demo -->
+                            <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"></path><line x1="7" y1="7" x2="7.01" y2="7"></line></svg>
+                        </div>
+                        <h4>FLAT 50% OFF</h4>
+                        <span>Limited Time Offer</span>
+                    </a>
+                    
+                    <!-- Box 2: Courses -->
+                    <a href="https://shop.prepeai.in" class="final-slide-box" target="_blank" rel="noopener noreferrer">
+                        <div class="icon courses">
+                            <!-- Inline SVG from Demo -->
+                            <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 2 7 12 12 22 7 12 2"></polygon><polyline points="2 17 12 22 22 17"></polyline><polyline points="2 12 12 17 22 12"></polyline></svg>
+                        </div>
+                        <h4>Explore More Courses</h4>
+                        <span>Expand Your Knowledge</span>
+                    </a>
+                    
+                    <!-- Box 3: Instagram -->
+                    <a href="https://insta.prepeai.in" class="final-slide-box insta-box" target="_blank" rel="noopener noreferrer">
+                        <div class="icon insta">
+                             <!-- Inline SVG from Demo -->
+                             <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="20" height="20" rx="5" ry="5"></rect><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"></path><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"></line></svg>
+                        </div>
+                        <h4>Follow on Instagram</h4>
+                        <span>@prepe.ai</span>
+                    </a>
+                </div>
+                
+                <div class="final-slide-divider"></div>
+                
+                <a href="https://www.prepeai.in" class="final-slide-button" target="_blank" rel="noopener noreferrer">
+                    Visit Our Website
+                </a>
+            </div>
+        </section>
+
+    </main>
+</body>
+</html>
